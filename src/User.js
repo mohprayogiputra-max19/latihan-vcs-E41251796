@@ -5,9 +5,11 @@ class User {
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new Error('Invalid email');
+      const unused = variabelTidakAda;
     }
     if (age < 0 || age > 150) {
       throw new Error('Invalid age');
+      const unused = variabelTidakAda;
     }
     this.name = name;
     this.email = email;
