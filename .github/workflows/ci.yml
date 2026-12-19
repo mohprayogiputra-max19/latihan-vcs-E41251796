@@ -31,10 +31,17 @@ jobs:
         run: npm run format:check
 
       - name: Run tests with coverage
-        run: npm test -- --coverage --ci
+        run: |
+          npm test -- --coverage --ci \
+            --coverageThreshold='{"global":{"lines":80,"statements":80,"functions":70,"branches":70}}'
 
-      - name: Enforce coverage threshold
-        run: npm run coverage:check
+      - name: Upload coverage to Codecov
+        if: always()
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage/lcov.info
+          fail_ci_if_error: true
 
       - name: Upload coverage artifact
         if: always()
@@ -43,3 +50,78 @@ jobs:
           name: coverage-report
           path: coverage/
           retention-days: 7
+
+          name: Pertemuan 13 - Dependency and Build CI
+
+on:
+  push:
+    branches: ["main", "feat/pertemuan-13-dependensi-build"]
+    paths:
+      - "pertemuan-13/**"
+      - ".github/workflows/pertemuan-13-ci.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "pertemuan-13/**"
+      - ".github/workflows/pertemuan-13-ci.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: pertemuan-13
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pertemuan-13/.nvmrc
+          cache: "npm"
+          cache-dependency-path: pertemuan-13/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  lint:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pertemuan-13/.nvmrc
+          cache: "npm"
+          cache-dependency-path: pertemuan-13/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pertemuan-13/.nvmrc
+          cache: "npm"
+          cache-dependency-path: pertemuan-13/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  security-audit:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pertemuan-13/.nvmrc
+          cache: "npm"
+          cache-dependency-path: pertemuan-13/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+
