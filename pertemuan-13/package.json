@@ -1,0 +1,15 @@
+{
+  "name": "latihan-dependensi-build",
+  "version": "1.0.0",
+  "description": "Praktikum Pertemuan 13 - Standar Pengelolaan Dependensi dan Build",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "build": "node --check index.js",
+    "lint": "node --check index.js",
+    "test": "node -e \"const http=require('http'); const srv=require('./index.js'); setTimeout(()=>{http.get('http://127.0.0.1:3000',res=>{res.resume(); console.log('HTTP Status:',res.statusCode); srv.close(()=>process.exit(res.statusCode===200?0:1));}).on('error',e=>{console.error(e); srv.close(()=>process.exit(1));});},300);\""
+  },
+  "dependencies": {
+    "express": "4.18.2"
+  }
+}
