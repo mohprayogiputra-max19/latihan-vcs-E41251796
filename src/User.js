@@ -1,6 +1,6 @@
 class User {
   constructor(name, email, age) {
-    if (!name || name.trim() === '') {
+  if(!name||name.trim()===""){
       throw new Error('Name required');
     }
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
